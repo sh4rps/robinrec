@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Robin Rec</string>
+    <string name="a11y_desc">Lets Robin Rec detect when a call is active so it can keep recording both sides of the call.</string>
+</resources>
