@@ -82,7 +82,11 @@ public class MainActivity extends Activity {
             }
         });
 
-        registerReceiver(stateReceiver, new IntentFilter(RecService.A_STATE));
+        if (Build.VERSION.SDK_INT >= 26) {
+            registerReceiver(stateReceiver, new IntentFilter(RecService.A_STATE), Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(stateReceiver, new IntentFilter(RecService.A_STATE));
+        }
         refreshState();
         loadRecordings();
     }

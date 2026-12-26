@@ -165,8 +165,8 @@ public class RecService extends Service {
         if (chrono) {
             b.setUsesChronometer(true).setWhen(System.currentTimeMillis());
         }
-        b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, "Stop",
-                PendingIntent.getService(this, 3, new Intent(this, RecService.class).setAction(A_STOP), PendingIntent.FLAG_IMMUTABLE)).build());
+        b.addAction(new Notification.Action(R.drawable.ic_stat, "Stop",
+                PendingIntent.getService(this, 3, new Intent(this, RecService.class).setAction(A_STOP), PendingIntent.FLAG_IMMUTABLE)));
         return b.build();
     }
 }
