@@ -1,0 +1,40 @@
+name: Build Robin Rec
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Build
+        run: gradle --no-daemon assembleRelease
+      - name: Sign
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          echo "built: $APK"
+          $BT/zipalign -f -p 4 "$APK" aligned.apk
+          KS=$HOME/.android/debug.keystore
+          if [ ! -f "$KS" ]; then
+            mkdir -p $HOME/.android
+            keytool -genkeypair -v -keystore "$KS" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          $BT/apksigner sign --ks "$KS" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out RobinRec.apk aligned.apk
+          $BT/apksigner verify RobinRec.apk && ls -la RobinRec.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: robinrec-apk, path: RobinRec.apk }
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete robinrec-v1 --cleanup-tag --yes 2>/dev/null || true
+          gh release create robinrec-v1 RobinRec.apk --title "Robin Rec v1.0" --notes "Screen recorder: up to 2K 60fps, in-app recordings, mic + call/internal audio."
